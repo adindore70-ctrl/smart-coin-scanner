@@ -1,0 +1,144 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Coin Scanner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10141d;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 16px;text-align:center;background:#1b2230;border-bottom:1px solid #b88b35}
+h1{color:#f5c75e;margin:5px}
+header p{color:#bbc1ce;font-size:13px}
+main{max-width:650px;margin:auto;padding:18px}
+.card{background:#202938;padding:18px;border-radius:16px;margin-bottom:16px}
+h2{color:#f5c75e;font-size:19px}
+button{background:#e9b94f;color:#171717;border:0;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions button{flex:1}
+input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #687487;background:#141b27;color:white;margin:8px 0}
+#preview{width:100%;max-height:280px;object-fit:contain;border-radius:12px;margin-top:12px;display:none}
+.result{line-height:1.8;color:#e3e7ef}
+.small{font-size:12px;color:#abb4c2}
+.coin{font-size:55px;text-align:center}
+footer{text-align:center;padding:20px;color:#abb4c2;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="coin">🪙</div>
+<h1>Smart Coin Scanner</h1>
+<p>AI Coin Identifier | Indian & International Coins</p>
+</header>
+<main>
+<section class="card">
+<h2>📸 Scan Your Coin</h2>
+<p>Take a coin photo or upload from gallery.</p>
+<input type="file" id="photo" accept="image/*" capture="environment">
+<img id="preview" alt="Selected coin">
+<div class="actions">
+<button onclick="openCamera()">📷 Camera</button>
+<button onclick="document.getElementById('photo').click()">🖼 Gallery</button>
+</div>
+</section>
+
+<section class="card">
+<h2>🔍 Coin Details</h2>
+<label>Country</label>
+<select id="country">
+<option>India</option>
+<option>United States</option>
+<option>United Kingdom</option>
+<option>Other / Unknown</option>
+</select>
+<label>Year (if known)</label>
+<input id="year" placeholder="e.g. 1982">
+<label>Coin denomination (if known)</label>
+<input id="denomination" placeholder="e.g. 1 Rupee">
+<button style="width:100%" onclick="identify()">Identify Coin</button>
+<p class="small">Note: This first version uses the information you enter. Automatic AI identification will be connected in a later step.</p>
+</section>
+
+<section class="card" id="result" style="display:none">
+<h2>📋 Coin Report</h2>
+<div class="result" id="report"></div>
+<button onclick="saveCoin()">⭐ Save to My Collection</button>
+</section>
+
+<section class="card">
+<h2>📚 My Collection</h2>
+<div id="collection" class="result">No coins saved yet.</div>
+<button onclick="clearCollection()">Clear Collection</button>
+</section>
+</main>
+<footer>Smart Coin Scanner © 2026</footer>
+<script>
+let currentCoin=null;
+let photoURL="";
+const photo=document.getElementById("photo");
+
+photo.addEventListener("change",()=>{
+const file=photo.files[0];
+if(!file)return;
+if(!file.type.startsWith("image/")){alert("Please select an image.");return;}
+if(photoURL)URL.revokeObjectURL(photoURL);
+photoURL=URL.createObjectURL(file);
+const img=document.getElementById("preview");
+img.src=photoURL;
+img.style.display="block";
+});
+
+function openCamera(){
+photo.setAttribute("capture","environment");
+photo.click();
+}
+
+function identify(){
+if(!photo.files[0]){
+alert("Please upload or take a coin photo first.");
+return;
+}
+const country=document.getElementById("country").value;
+const year=document.getElementById("year").value.trim()||"Not provided";
+const denomination=document.getElementById("denomination").value.trim()||"Not provided";
+currentCoin={country,year,denomination,date:new Date().toLocaleDateString()};
+document.getElementById("report").innerHTML=
+"<b>Country:</b> "+country+
+"<br><b>Year:</b> "+year+
+"<br><b>Denomination:</b> "+denomination+
+"<br><b>Photo:</b> Uploaded successfully"+
+"<br><br><b>Estimated value:</b> Not determined"+
+"<br><b>Rarity:</b> Not determined"+
+"<br><br>Photo uploaded successfully. Automatic AI identification and market valuation are not yet connected.";
+document.getElementById("result").style.display="block";
+}
+
+function getCoins(){
+try{return JSON.parse(localStorage.getItem("smartCoins")||"[]")}catch(e){return []}
+}
+function saveCoin(){
+if(!currentCoin){alert("Identify a coin first.");return;}
+let coins=getCoins();
+coins.push(currentCoin);
+localStorage.setItem("smartCoins",JSON.stringify(coins));
+showCollection();
+alert("Coin saved!");
+}
+function showCollection(){
+let coins=getCoins();
+document.getElementById("collection").innerHTML=coins.length?
+coins.map((c,i)=>"<p>"+(i+1)+". "+c.country+" | "+c.year+" | "+c.denomination+"</p>").join(""):"No coins saved yet.";
+}
+function clearCollection(){
+if(confirm("Clear your saved collection?")){
+localStorage.removeItem("smartCoins");
+showCollection();
+}
+}
+showCollection();
+</script>
+</body>
+</html>
