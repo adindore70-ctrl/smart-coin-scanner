@@ -37,7 +37,7 @@ footer{text-align:center;padding:20px;color:#abb4c2;font-size:12px}
 <section class="card">
 <h2>📸 Scan Your Coin</h2>
 <p>Take a coin photo or upload from gallery.</p>
-<input type="file" id="photo" accept="image/*" capture="environment">
+<input type="file" id="photo" accept="image/*" style="display:none">
 <img id="preview" alt="Selected coin">
 <div class="actions">
 <button onclick="openCamera()">📷 Camera</button>
@@ -90,11 +90,22 @@ const img=document.getElementById("preview");
 img.src=photoURL;
 img.style.display="block";
 });
-
 function openCamera(){
-photo.setAttribute("capture","environment");
-photo.click();
+const cameraInput=document.createElement("input");
+cameraInput.type="file";
+cameraInput.accept="image/*";
+cameraInput.capture="environment";
+cameraInput.onchange=()=>{
+if(cameraInput.files.length){
+const transfer=new DataTransfer();
+transfer.items.add(cameraInput.files[0]);
+photo.files=transfer.files;
+photo.dispatchEvent(new Event("change"));
 }
+};
+cameraInput.click();
+}
+
 
 function identify(){
 if(!photo.files[0]){
